@@ -295,15 +295,15 @@
   <header class="masthead">
     <div class="brand">
       <h1>편입 논리·문법 기출</h1>
-      <p id="brandSub">기출 + 약점 연습 · 논리 261 · 문법 134 · 전치사 170</p>
+      <p id="brandSub">기출 + 약점 연습 · 논리 339 · 문법 191 · 전치사 170</p>
     </div>
     <div class="stamp">기출<small>PAST PAPER</small></div>
   </header>
 
   <div class="seg">
-    <button data-cat="logic" class="on">논리<span class="s" id="segLogic">403문항</span></button>
+    <button data-cat="logic" class="on">논리<span class="s" id="segLogic">339문항</span></button>
     <button data-cat="grammar">문법<span class="s" id="segGram">191 + 170</span></button>
-    <button data-cat="hkc">+ 홍·경·중<span class="s" id="segHkc">181 + 66</span></button>
+    <button data-cat="hkc">+ 홍·경·중<span class="s" id="segHkc">129 + 66</span></button>
   </div>
 
   <!-- HOME LOGIC -->
@@ -641,6 +641,16 @@ window.__bootLogicApp = function(){
   }
   function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function byId(id){ for(var i=0;i<ALL.length;i++){ if(ALL[i].id===id) return ALL[i]; } return null; }
+  /* 저장된 이어풀기 세트에 지금은 없는(목록에서 뺀) 문항이 섞여 있으면 건너뛴다 */
+  function liveDaily(d){
+    if(!d || !d.ids || !d.ids.length) return null;
+    var ids = [], i = 0;
+    d.ids.forEach(function(id, n){
+      if(byId(id)){ if(n < d.i) i++; ids.push(id); }
+    });
+    if(!ids.length || i >= ids.length) return null;
+    return { d: d.d, ids: ids, i: i };
+  }
 
   function startSession(ids, mode, bucket){
     if(!ids.length){ toast('조건에 맞는 문항이 없어요'); return; }
@@ -761,7 +771,7 @@ window.__bootLogicApp = function(){
     if($('#todayGramLog')) $('#todayGramLog').innerHTML = fmtCatToday('오늘 문법', tg, '아직 오늘 푼 문법 문제가 없어요.');
     if($('#todayPrepLog')) $('#todayPrepLog').innerHTML = fmtCatToday('오늘 전치사', tp, '아직 오늘 푼 전치사 문제가 없어요.');
 
-    var d = get('daily', null);
+    var d = liveDaily(get('daily', null));
     if(d && d.d === todayKey() && d.i < d.ids.length){
       $('#resumeBtn').style.display = 'flex';
       $('#resumeSub').textContent = d.i+' / '+d.ids.length+' 진행 중';
@@ -1110,8 +1120,9 @@ window.__bootLogicApp = function(){
     });
   });
   $('#resumeBtn').addEventListener('click', function(){
-    var d = get('daily', null);
+    var raw = get('daily', null), d = liveDaily(raw);
     if(!d) return;
+    if(d.ids.length !== raw.ids.length) set('daily', { d: d.d, ids: d.ids, i: d.i });
     session = { ids:d.ids, i:d.i, mode:'daily' };
     renderSolve(); show('solve');
   });
