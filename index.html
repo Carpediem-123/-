@@ -44,10 +44,16 @@
   .stamp small{display:block;font-size:8.5px;letter-spacing:.1em;opacity:.8}
 
   .seg{display:flex;gap:4px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:2px 0 12px}
-  .seg button{flex:1;border:0;background:transparent;color:var(--ink-3);font-family:inherit;font-size:14px;
-    font-weight:800;padding:9px 6px;border-radius:9px;cursor:pointer}
+  .seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--ink-3);font-family:inherit;font-size:13px;
+    font-weight:800;padding:9px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;overflow:hidden;
+    text-overflow:clip;letter-spacing:-.01em}
   .seg button.on{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
-  .seg button .s{display:block;font-size:10px;font-weight:600;color:var(--ink-3);margin-top:1px}
+  .seg button .s{display:block;font-size:10px;font-weight:600;color:var(--ink-3);margin-top:1px;letter-spacing:0}
+  @media (max-width:400px){
+    .seg{gap:3px;padding:3px}
+    .seg button{font-size:12px;padding:8px 2px}
+    .seg button .s{font-size:9.5px;margin-top:1px}
+  }
 
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:2px;
     padding:8px 10px calc(8px + env(safe-area-inset-bottom));
@@ -297,6 +303,7 @@
   <div class="seg">
     <button data-cat="logic" class="on">논리<span class="s" id="segLogic">261문항</span></button>
     <button data-cat="grammar">문법<span class="s" id="segGram">134 + 170</span></button>
+    <button data-cat="hkc">+ 홍·경·중<span class="s" id="segHkc">181 + 66</span></button>
   </div>
 
   <!-- HOME LOGIC -->
@@ -398,6 +405,60 @@
     </div>
   </section>
 
+  <!-- HOME HKC (홍익대 · 경희대 · 중앙대) -->
+  <section id="view-home-hkc" class="hidden">
+    <p class="hello">홍·경·중 <b>3개 대학</b>만 모았어요</p>
+    <div class="card">
+      <div class="eyebrow">홍익대 · 경희대 · 중앙대</div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="hkLogicN">0</div><div class="l">논리 문항</div></div>
+        <div class="stat"><div class="n" id="hkGramN">0</div><div class="l">문법 문항</div></div>
+        <div class="stat"><div class="n" id="hkTodayN">0</div><div class="l">오늘 푼 문제</div></div>
+      </div>
+      <div class="note-txt" id="hkTodaySub" style="margin-top:2px">오늘 푼 홍·경·중 문제가 아직 없어요.</div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">논리 (홍·경·중)</div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="hklSolved">0</div><div class="l">푼 문항</div></div>
+        <div class="stat"><div class="n" id="hklAcc">–</div><div class="l">정답률</div></div>
+        <div class="stat"><div class="n" id="hklWrong">0</div><div class="l">오답</div></div>
+      </div>
+      <div class="cta">
+        <button class="btn primary" data-start="hkcLogic:10">오늘의 10문제<span class="sub">안 푼 홍·경·중 논리부터</span></button>
+        <button class="btn" data-start="hkcLogic:30">30문제 집중<span class="sub">한 번에 몰아 풀기</span></button>
+        <button class="btn ghost" id="wrongHKCLogic" style="display:none">틀린 문제 다시 풀기<span class="sub" id="wrongHKCLogicSub"></span></button>
+      </div>
+      <p class="flabel">학교별로 풀기</p>
+      <div class="chips" id="hkLogicSchools"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">문법 (홍·경·중)</div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="hkgSolved">0</div><div class="l">푼 문항</div></div>
+        <div class="stat"><div class="n" id="hkgAcc">–</div><div class="l">정답률</div></div>
+        <div class="stat"><div class="n" id="hkgWrong">0</div><div class="l">오답</div></div>
+      </div>
+      <div class="cta">
+        <button class="btn primary" data-start="hkcGram:10">오늘의 10문제<span class="sub">안 푼 홍·경·중 문법부터</span></button>
+        <button class="btn" id="hkGAllBtn" data-start="hkcGram:66">전체 풀기<span class="sub" id="hkGAllSub">66문항 한 번에</span></button>
+        <button class="btn ghost" id="wrongHKCGram" style="display:none">틀린 문제 다시 풀기<span class="sub" id="wrongHKCGramSub"></span></button>
+      </div>
+      <p class="flabel">학교별로 풀기</p>
+      <div class="chips" id="hkGramSchools"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">오늘의 기록 · 홍·경·중</div>
+      <div id="hkTodayLog" class="note-txt" style="margin-top:6px">아직 오늘 푼 홍·경·중 문제가 없어요.</div>
+    </div>
+
+    <p class="note-txt"><b>출처</b> 홍익대·경희대·중앙대 2018~2023학년도 편입영어 논리완성·어법 기출에서 뽑은 문항이에요.
+      문제 목록 탭의 <b>대학</b> 필터에서도 세 학교만 골라 볼 수 있어요.</p>
+  </section>
+
   <!-- SOLVE -->
   <section id="view-solve" class="hidden">
     <div class="solve-head">
@@ -473,6 +534,10 @@ window.__bootLogicApp = function(){
   GRAM.forEach(function(q){ q.cat = 'grammar'; });
   PREP.forEach(function(q){ q.cat = 'prep'; q.fmt = 'blank'; });
   var ALL = LOGIC.concat(GRAM, PREP);
+  /* ── 홍·경·중 전용 묶음 ── */
+  var HKC_UNIS = ['홍익대', '경희대', '중앙대'];
+  var HKC_L = LOGIC.filter(function(q){ return HKC_UNIS.indexOf(q.uni) !== -1; });
+  var HKC_G = GRAM.filter(function(q){ return HKC_UNIS.indexOf(q.uni) !== -1; });
   var CAT_NAME = { logic:'논리', grammar:'문법', prep:'전치사' };
   var WHY = [
     { id:'vocab', label:'어휘 몰라서' },
@@ -528,7 +593,7 @@ window.__bootLogicApp = function(){
 
   function show(v){
     view = v;
-    ['home-logic','home-grammar','solve','list','log'].forEach(function(n){ $('#view-'+n).classList.toggle('hidden', n!==v); });
+    ['home-logic','home-grammar','home-hkc','solve','list','log'].forEach(function(n){ $('#view-'+n).classList.toggle('hidden', n!==v); });
     $$('.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === (v.indexOf('home')===0 ? 'home' : v)); });
     window.scrollTo(0,0);
   }
@@ -536,6 +601,7 @@ window.__bootLogicApp = function(){
     ['solve','list','log'].forEach(function(n){ $('#view-'+n).classList.add('hidden'); });
     $('#view-home-logic').classList.toggle('hidden', cat!=='logic');
     $('#view-home-grammar').classList.toggle('hidden', cat!=='grammar');
+    $('#view-home-hkc').classList.toggle('hidden', cat!=='hkc');
     view = 'home';
     $$('.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab==='home'); });
     window.scrollTo(0,0);
@@ -543,6 +609,7 @@ window.__bootLogicApp = function(){
   function setCat(c){
     cat = c;
     $$('.seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.cat===c); });
+    if(c === 'hkc'){ updateHome(); showHome(); return; }
     if(view === 'log'){ logCat = c; renderLog(); return; }
     if(view === 'list'){ filters.cat = (c==='logic'?'논리':'문법'); renderFilters(); renderList(); return; }
     showHome();
@@ -559,6 +626,8 @@ window.__bootLogicApp = function(){
     if(c==='logic') return LOGIC;
     if(c==='grammar') return GRAM;
     if(c==='prep') return PREP;
+    if(c==='hkcLogic') return HKC_L;
+    if(c==='hkcGram') return HKC_G;
     return ALL;
   }
   function buildSet(bucket, n){
@@ -573,9 +642,9 @@ window.__bootLogicApp = function(){
   function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function byId(id){ for(var i=0;i<ALL.length;i++){ if(ALL[i].id===id) return ALL[i]; } return null; }
 
-  function startSession(ids, mode){
+  function startSession(ids, mode, bucket){
     if(!ids.length){ toast('조건에 맞는 문항이 없어요'); return; }
-    session = { ids: ids, i: 0, mode: mode };
+    session = { ids: ids, i: 0, mode: mode, pool: bucket || null };
     if(mode === 'daily') set('daily', { d: todayKey(), ids: ids, i: 0 });
     renderSolve(); show('solve');
   }
@@ -614,19 +683,64 @@ window.__bootLogicApp = function(){
     return s.replace(/_{3,}/g, '<span class="blank"></span>');
   }
 
-  function updateHome(){
-    function stat(src, pre){
-      var recs = src.map(function(q){ return recOf(q.id); }).filter(Boolean);
-      var a = recs.reduce(function(s,r){ return s+r.a; },0);
-      var c = recs.reduce(function(s,r){ return s+r.c; },0);
-      var solved = src.filter(function(q){ return isSolved(q.id); }).length;
-      var wrong = src.filter(function(q){ return isWrong(q.id); }).length;
-      if($('#'+pre+'Solved')) $('#'+pre+'Solved').textContent = solved;
-      if($('#'+pre+'Acc')) $('#'+pre+'Acc').textContent = a ? pct(c,a)+'%' : '–';
-      if($('#'+pre+'Wrong')) $('#'+pre+'Wrong').textContent = wrong;
-      return wrong;
+  function applyStat(src, pre){
+    var recs = src.map(function(q){ return recOf(q.id); }).filter(Boolean);
+    var a = recs.reduce(function(s,r){ return s+r.a; },0);
+    var c = recs.reduce(function(s,r){ return s+r.c; },0);
+    var solved = src.filter(function(q){ return isSolved(q.id); }).length;
+    var wrong = src.filter(function(q){ return isWrong(q.id); }).length;
+    if($('#'+pre+'Solved')) $('#'+pre+'Solved').textContent = solved;
+    if($('#'+pre+'Acc')) $('#'+pre+'Acc').textContent = a ? pct(c,a)+'%' : '–';
+    if($('#'+pre+'Wrong')) $('#'+pre+'Wrong').textContent = wrong;
+    return wrong;
+  }
+  function todayCount(src){
+    var dayStart = new Date(todayKey()+'T00:00:00').getTime();
+    var n = 0, c = 0;
+    src.forEach(function(q){
+      var r = recOf(q.id), ft = r && (r.ft || r.t);
+      if(r && ft >= dayStart){ n++; if(r.last===1) c++; }
+    });
+    return { n:n, c:c };
+  }
+  function hkSchoolChips(el, catName, src){
+    if(!el) return;
+    el.innerHTML = HKC_UNIS.map(function(u){
+      var n = src.filter(function(q){ return q.uni === u; }).length;
+      if(!n) return '';
+      return '<button class="chip" data-hk="'+catName+':'+u+'">'+u+'<span class="c">'+n+'</span></button>';
+    }).join('');
+  }
+  function updateHKC(){
+    var el = document.getElementById('hkLogicN');
+    if(!el) return;
+    el.textContent = HKC_L.length;
+    $('#hkGramN').textContent = HKC_G.length;
+    applyStat(HKC_L, 'hkl'); applyStat(HKC_G, 'hkg');
+    var tt = todayCount(HKC_L.concat(HKC_G));
+    $('#hkTodayN').textContent = tt.n;
+    var line = tt.n
+      ? ('오늘 홍·경·중 <b>'+tt.n+'문제</b> · 정답 <b>'+tt.c+'개</b> · <b>'+pct(tt.c,tt.n)+'%</b>')
+      : '오늘 푼 홍·경·중 문제가 아직 없어요.';
+    $('#hkTodaySub').innerHTML = line;
+    if($('#hkTodayLog')) $('#hkTodayLog').innerHTML = line;
+    var wl = HKC_L.filter(function(q){ return isWrong(q.id); }).length;
+    var wg = HKC_G.filter(function(q){ return isWrong(q.id); }).length;
+    $('#wrongHKCLogic').style.display = wl ? 'flex' : 'none';
+    if(wl) $('#wrongHKCLogicSub').textContent = wl+'문항';
+    $('#wrongHKCGram').style.display = wg ? 'flex' : 'none';
+    if(wg) $('#wrongHKCGramSub').textContent = wg+'문항';
+    hkSchoolChips($('#hkLogicSchools'), 'logic', HKC_L);
+    hkSchoolChips($('#hkGramSchools'), 'grammar', HKC_G);
+    if($('#hkGAllBtn')){
+      $('#hkGAllBtn').dataset.start = 'hkcGram:'+HKC_G.length;
+      $('#hkGAllSub').textContent = HKC_G.length+'문항 한 번에';
     }
-    stat(LOGIC, 'l'); stat(GRAM, 'g'); stat(PREP, 'p');
+    if($('#segHkc')) $('#segHkc').textContent = HKC_L.length+' + '+HKC_G.length;
+  }
+
+  function updateHome(){
+    applyStat(LOGIC, 'l'); applyStat(GRAM, 'g'); applyStat(PREP, 'p');
     if($('#gTotal')) $('#gTotal').textContent = GRAM.length;
     if($('#pTotal')) $('#pTotal').textContent = PREP.length;
     if($('#gAllBtn')){ $('#gAllBtn').dataset.start = 'grammar:'+GRAM.length; $('#gAllSub').textContent = GRAM.length+'문항 한 번에'; }
@@ -662,6 +776,7 @@ window.__bootLogicApp = function(){
     var wp = PREP.filter(function(q){ return isWrong(q.id); }).length;
     $('#wrongPrep').style.display = wp ? 'flex' : 'none';
     if(wp) $('#wrongPrepSub').textContent = wp+'문항';
+    updateHKC();
   }
 
   function renderSolve(){
@@ -765,7 +880,7 @@ window.__bootLogicApp = function(){
   }
 
   function finishSession(mode){
-    var ids = session.ids, n = ids.length, ok = 0;
+    var ids = session.ids, n = ids.length, ok = 0, againPool = session.pool || null;
     ids.forEach(function(id){ var r = recOf(id); if(r && r.last===1) ok++; });
     var h = '<div class="card"><div class="eyebrow">세트 결과</div>';
     h += '<div class="big"><span class="num">'+ok+'</span><span class="unit">/ '+n+' 정답</span></div>';
@@ -776,9 +891,10 @@ window.__bootLogicApp = function(){
     if(mode === 'daily') del('daily');
     var n2 = n;
     $('#againBtn').addEventListener('click', function(){
-      if(mode === 'topic' || mode === 'why'){ startSession(ids, mode); return; }
+      if(mode === 'topic' || mode === 'why'){ startSession(ids, mode, againPool); return; }
+      if(againPool){ startSession(buildSet(againPool, n2), 'daily', againPool); return; }
       var c = byId(ids[0]).cat;
-      startSession(buildSet(c==='prep'?'prep':c, n2), 'daily');
+      startSession(buildSet(c==='prep'?'prep':c, n2), 'daily', c);
     });
     $('#toLog').addEventListener('click', function(){ renderLog(); show('log'); });
     session = null;
@@ -990,7 +1106,7 @@ window.__bootLogicApp = function(){
   $$('[data-start]').forEach(function(b){
     b.addEventListener('click', function(){
       var p = b.dataset.start.split(':'), bucket = p[0], n = parseInt(p[1],10);
-      startSession(buildSet(bucket, n), 'daily');
+      startSession(buildSet(bucket, n), 'daily', bucket);
     });
   });
   $('#resumeBtn').addEventListener('click', function(){
@@ -1010,6 +1126,26 @@ window.__bootLogicApp = function(){
   $('#wrongPrep').addEventListener('click', function(){
     var ids = PREP.filter(function(q){ return isWrong(q.id); }).map(function(q){ return q.id; });
     startSession(shuffle(ids), 'wrong');
+  });
+  $('#wrongHKCLogic').addEventListener('click', function(){
+    var ids = HKC_L.filter(function(q){ return isWrong(q.id); }).map(function(q){ return q.id; });
+    startSession(shuffle(ids), 'wrong', 'hkcLogic');
+  });
+  $('#wrongHKCGram').addEventListener('click', function(){
+    var ids = HKC_G.filter(function(q){ return isWrong(q.id); }).map(function(q){ return q.id; });
+    startSession(shuffle(ids), 'wrong', 'hkcGram');
+  });
+  ['#hkLogicSchools', '#hkGramSchools'].forEach(function(sel){
+    var el = $(sel);
+    if(!el) return;
+    el.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-hk]') : null;
+      if(!b) return;
+      var parts = b.dataset.hk.split(':'), cn = parts[0], uni = parts[1];
+      var arr = (cn === 'logic') ? HKC_L : HKC_G;
+      var ids = arr.filter(function(q){ return q.uni === uni; }).map(function(q){ return q.id; });
+      startSession(shuffle(ids), 'topic', (cn === 'logic') ? 'hkcLogic' : 'hkcGram');
+    });
   });
   $$('[data-weak]').forEach(function(b){
     b.addEventListener('click', function(){
