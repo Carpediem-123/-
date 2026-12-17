@@ -289,14 +289,14 @@
   <header class="masthead">
     <div class="brand">
       <h1>편입 논리·문법 기출</h1>
-      <p id="brandSub">기출 + 약점 연습 · 논리 261 · 문법 134 · 전치사 140</p>
+      <p id="brandSub">기출 + 약점 연습 · 논리 261 · 문법 134 · 전치사 170</p>
     </div>
     <div class="stamp">기출<small>PAST PAPER</small></div>
   </header>
 
   <div class="seg">
     <button data-cat="logic" class="on">논리<span class="s" id="segLogic">261문항</span></button>
-    <button data-cat="grammar">문법<span class="s" id="segGram">134 + 140</span></button>
+    <button data-cat="grammar">문법<span class="s" id="segGram">134 + 170</span></button>
   </div>
 
   <!-- HOME LOGIC -->
@@ -378,7 +378,7 @@
     </div>
 
     <div id="sub-prep" class="hidden">
-      <p class="hello">전치사 <b>퀴즈</b> <span id="pTotal">140</span>문제</p>
+      <p class="hello">전치사 <b>퀴즈</b> <span id="pTotal">170</span>문제</p>
       <div class="stats">
         <div class="stat"><div class="n" id="pSolved">0</div><div class="l">푼 문항</div></div>
         <div class="stat"><div class="n" id="pAcc">–</div><div class="l">정답률</div></div>
@@ -386,13 +386,14 @@
       </div>
       <div class="cta">
         <button class="btn primary" data-start="prep:10">전치사 퀴즈 10문제<span class="sub">안 푼 문항부터</span></button>
-        <button class="btn" id="pAllBtn" data-start="prep:140">전치사 퀴즈 전체<span class="sub" id="pAllSub">140문항</span></button>
+        <button class="btn" id="pAllBtn" data-start="prep:170">전치사 퀴즈 전체<span class="sub" id="pAllSub">170문항</span></button>
+        <button class="btn ghost" id="wrongPrep" style="display:none">틀린 문제 다시 풀기<span class="sub" id="wrongPrepSub"></span></button>
       </div>
       <div class="card" style="margin-top:14px">
         <div class="eyebrow">오늘의 기록 · 전치사</div>
         <div id="todayPrepLog" class="note-txt" style="margin-top:6px">아직 오늘 푼 전치사 문제가 없어요.</div>
       </div>
-      <p class="note-txt">전치사 정리 카드 <b><span id="pairTotal">141</span>쌍</b>과 기출 고빈출 포인트(순수 자동사·타동사 함정 · 전치사 vs 접속사 · 고빈출 짝)를
+      <p class="note-txt">전치사 정리 카드 <b><span id="pairTotal">171</span>쌍</b>과 기출 고빈출 포인트(순수 자동사·타동사 함정 · 전치사 vs 접속사 · 고빈출 짝 · 고급 관용구·관계사)를
         다루는 연습 문항입니다(기출 문항 아님). 카드에서 눈으로 훑고 여기서 확인하세요.</p>
     </div>
   </section>
@@ -658,6 +659,9 @@ window.__bootLogicApp = function(){
     if(wl) $('#wrongLogicSub').textContent = wl+'문항';
     $('#wrongGram').style.display = wg ? 'flex' : 'none';
     if(wg) $('#wrongGramSub').textContent = wg+'문항';
+    var wp = PREP.filter(function(q){ return isWrong(q.id); }).length;
+    $('#wrongPrep').style.display = wp ? 'flex' : 'none';
+    if(wp) $('#wrongPrepSub').textContent = wp+'문항';
   }
 
   function renderSolve(){
@@ -717,7 +721,7 @@ window.__bootLogicApp = function(){
       else b.classList.add('dim');
     });
     var h = '<div class="verdict '+(ok?'ok':'no')+'"><span class="mark">'+(ok?'정답':'오답')+'</span><span>정답 '+CIRC[q.ans-1]+'</span></div>';
-    if(!ok){
+    if(!ok && q.cat === 'logic'){
       h += '<div class="whybox" id="whyBox"><p class="qt">왜 틀렸나요? 하나 고르면 오답 분석에 쌓여요</p><div class="whytags">';
       WHY.forEach(function(w){
         h += '<button class="whytag'+(whyOf(q.id)===w.id?' on':'')+'" data-why="'+w.id+'">'+w.label+'</button>';
@@ -967,9 +971,9 @@ window.__bootLogicApp = function(){
       $$('#wrongList .qrow').forEach(function(b){ b.addEventListener('click', function(){ startSession([b.dataset.id],'single'); }); });
     }
 
-    var recent = recs.filter(function(x){ return x.r.t; }).sort(function(x,y){ return y.r.t - x.r.t; }).slice(0,12);
+    var recent = recs.filter(function(x){ return x.r.ft || x.r.t; }).sort(function(x,y){ return (y.r.ft||y.r.t) - (x.r.ft||x.r.t); }).slice(0,12);
     $('#recentList').innerHTML = recent.length ? recent.map(function(x){
-      var d = new Date(x.r.t);
+      var d = new Date(x.r.ft || x.r.t);
       var t = x.q.cat==='prep' ? '전치사' : (x.q.src || (x.q.year+' '+x.q.uni+' '+x.q.no+'번'));
       return '<div class="rec"><span class="dot '+(x.r.last===1?'ok':'no')+'"></span><span>'+t+
         '</span><span class="when">'+(d.getMonth()+1)+'/'+d.getDate()+'</span></div>';
@@ -1001,6 +1005,10 @@ window.__bootLogicApp = function(){
   });
   $('#wrongGram').addEventListener('click', function(){
     var ids = GRAM.filter(function(q){ return isWrong(q.id); }).map(function(q){ return q.id; });
+    startSession(shuffle(ids), 'wrong');
+  });
+  $('#wrongPrep').addEventListener('click', function(){
+    var ids = PREP.filter(function(q){ return isWrong(q.id); }).map(function(q){ return q.id; });
     startSession(shuffle(ids), 'wrong');
   });
   $$('[data-weak]').forEach(function(b){
